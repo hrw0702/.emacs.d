@@ -1,0 +1,15 @@
+auto-save-list/
+.cache/
+eln-cache/
+elpa/
+eshell/
+etc/
+.gitignore
+history
+.lsp-session-v1
+places.eld
+recentf.eld
+rime/
+tramp
+tutorial/
+var/

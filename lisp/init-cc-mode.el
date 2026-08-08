@@ -17,7 +17,57 @@
 
 
 (use-package cc-mode
-  :config)
+  :config
+  (setq c-default-style '((java-mode . "java")
+                          (awk-mode . "awk")
+                          (other . "linux"))))
 
+
+
+
+ (use-package lsp-mode
+   :ensure t
+   :init (setq lsp-keymap-prefix "C-c l")
+   :hook ((c-mode c++-mode) . lsp)
+   :config
+   (setq lsp-diagnostics-disabled-modes t))
+
+ (use-package lsp-ui
+   :ensure t
+   :config
+   (setq lsp-ui-doc-position 'top)
+   :commands
+   lsp-ui-mode)
+
+
+;; (require 'eglot)
+;; (add-to-list 'eglot-server-programs '((c++-mode c-mode) "clangd"))
+;; (add-hook 'c-mode-hook 'eglot-ensure)
+;; (add-hook 'c++-mode-hook 'eglot-ensure)
+;; (add-hook 'c-or-c++mode-hook 'eglot-ensure)
+;; (add-to-list 'auto-mode-alist '("\\.h$" . c-mode))
+;; (add-to-list 'auto-mode-alist '("\\.c$" . c-mode))
+;; (setq c-default-style "stroustrup")
+;; (setq c-basic-offset 8)
+;; (setq c-basic-indent 8)
+;; (c-set-offset 'innamespace 0)
+;; (setq-default indent-tabs-mode nil)
+
+;; 自定义代码缩进格式
+(defun my-c-mode-common-hook()
+  (setq default-tab-width 8)
+  (setq tab-width 8)
+  (setq c-basic-offset 8)
+  (setq indent-tabs-mode nil)
+  (setq c-auto-newline nil)
+  (setq-default c-electric-flag t)
+  (electric-indent-mode 1)
+  (c-toggle-auto-hungry-state 1)
+  (define-key c-mode-base-map [(return)] 'newline-and-indent))
+
+(add-hook 'c-mode-common-hook 'my-c-mode-common-hook)
+
+;; 默认compile命令格式
+(setq compile-command "gcc -Wall -o outputfile sourcefile.c")
 
 (provide 'init-cc-mode)

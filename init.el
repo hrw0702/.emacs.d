@@ -79,17 +79,80 @@
 ;; Which means on every .el and .elc file loaded during start up, it has to runs those regexps against the filename.
 (let* ((file-name-handler-alist nil)))
 
-(use-package solarized-theme
+(defun set-font (english chinese english-size chinese-size)
+   (set-face-attribute 'default nil :font
+                       (format   "%s:pixelsize=%d"  english english-size))
+   (dolist (charset '(kana han symbol cjk-misc bopomofo))
+     (set-fontset-font (frame-parameter nil 'font) charset
+                       (font-spec :family chinese :size chinese-size))))
+
+(set-font   "JetBrainsMono Nerd Font Mono" "WenQuanYi Zen Hei Mono" 14 14)
+;; (set-font   "Ioskeley Mono" "WenQuanYi Zen Hei Mono" 14 14)
+
+;; WSL pgtk专用配置: 复制到 windows 剪贴板（解决中文乱码）
+(when (and (eq system-type 'gnu/linux)
+           (getenv "WSL_DISTRO_NAME"))
+  ;; 1. Windows → Emacs：解决中文乱码
+  (set-clipboard-coding-system 'gbk)
+
+  ;; 2. Emacs → Windows：用 wl-copy 绕过 WSLg 的粘贴 bug
+  ;;    （比 clip.exe 更干净，不会出现 clip.exe 窗口闪一下的问题）
+  (setq wl-copy-process nil)
+  (defun wl-copy (text)
+    (setq wl-copy-process
+          (make-process :name "wl-copy"
+                        :buffer nil
+                        :command '("wl-copy" "-f" "-n")
+                        :connection-type 'pipe
+                        :noquery t))
+    (process-send-string wl-copy-process text)
+    (process-send-eof wl-copy-process))
+
+  (defun wl-paste ()
+    (if (and wl-copy-process (process-live-p wl-copy-process))
+        nil  ; 如果 Emacs 自己是剪贴板所有者，返回 nil 避免循环
+      (shell-command-to-string "wl-paste -n | tr -d \r")))
+
+  (setq interprogram-cut-function 'wl-copy)
+  (setq interprogram-paste-function 'wl-paste))
+
+;; (use-package solarized-theme
+;;   :ensure t
+;;   :config
+;;   (load-theme 'solarized-dark t))
+
+;; 先用命令下载主题 M-x:package-install doom-theme
+(use-package doom-themes
   :ensure t
+  :custom
+  ;; Global settings (defaults)
+  (doom-themes-enable-bold t)   ; if nil, bold is universally disabled
+  (doom-themes-enable-italic t) ; if nil, italics is universally disabled
+  ;; for treemacs users
+  (doom-themes-treemacs-theme "doom-atom") ; use "doom-colors" for less minimal icon theme
   :config
-  (load-theme 'solarized-dark t))
+  (load-theme 'doom-solarized-dark-high-contrast t)
+
+  ;; Enable flashing mode-line on errors
+  (doom-themes-visual-bell-config)
+  ;; Enable custom neotree theme (nerd-icons must be installed!)
+  (doom-themes-neotree-config)
+  ;; or for treemacs users
+  (doom-themes-treemacs-config)
+  ;; Corrects (and improves) org-mode's native fontification.
+  (doom-themes-org-config))
 
 (require-init 'init-autoload)
 (require-init 'init-melpa)
 (require-init 'init-company)
 (require-init 'init-ivy)
-(require-init 'init-cc-mode)
+;; (require-init 'init-cc-mode)
 ;; (require-init 'init-windows)
 (require-init 'init-yasnippet)
 (require-init 'init-rime)
-(require-init 'init-format-all)
+;; (require-init 'init-keymap)
+(require-init 'init-lang)
+(require-init 'init-lsp)
+(require-init 'init-editor)
+(require-init 'init-font)
+;;(require-init 'init-kbd)

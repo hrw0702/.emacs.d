@@ -16,7 +16,7 @@
 (savehist-mode 1)                            ; （可选）打开 Buffer 历史记录保存
 (setq display-line-numbers-type 'relative)   ; （可选）显示相对行号
 ;;(set-face-attribute 'linum nil :foreground "#8394aa" :background "#aa2b36")
-(add-to-list 'default-frame-alist '(width . 50))  ; （可选）设定启动图形界面时的初始 Frame 宽度（字符数）
+(add-to-list 'default-frame-alist '(width . 100))  ; （可选）设定启动图形界面时的初始 Frame 宽度（字符数）
 (add-to-list 'default-frame-alist '(height . 45)) ; （可选）设定启动图形界面时的初始 Frame 高度（字符数）
 ;;; 关闭启动屏幕并移除scratch缓冲区中的默认消息
 (setq inhibit-startup-screen t)
@@ -41,9 +41,25 @@
 (mouse-avoidance-mode 'animate)
 
 
+;; backup and autosave
+(setq backup-directory-alist `((".*" . ,(expand-file-name "backup" user-emacs-directory))))
+(setq version-control t)
+(setq delete-old-versions t)
+
+;; move to trash
+(setq delete-by-moving-to-trash t)
+(setq trash-directory "~/.Trash/")
+
 (setq custom-file (locate-user-emacs-file "custom.el"))
 (when (file-exists-p custom-file)
   (load custom-file))
+
+
+;; electric [built-in]
+(electric-pair-mode t)
+(electric-indent-mode t)
+(electric-layout-mode t)
+
 
 ;;; 为选中的代码加注释/去注释
 ;; (global-set-key (kbd "C-c f") 'comment-or-uncomment-region)
