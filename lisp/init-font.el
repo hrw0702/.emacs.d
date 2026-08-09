@@ -1,11 +1,9 @@
 ;;; -*- lexical-binding: t -*-
 
-;; Font download link
-;; [IBM Plex Mono](https://github.com/IBM/plex)
-;; 
+;; 需要安装相应字体
 (when (display-graphic-p)
   ;; Default
-  (cl-loop for font in '("Iosevka")
+  (cl-loop for font in '("Iosevka Nerd Font Mono")
            for spec = (font-spec :family font)
            when (find-font spec)
            return (set-face-attribute 'default nil :family font :height 120))

@@ -142,6 +142,13 @@
   ;; Corrects (and improves) org-mode's native fontification.
   (doom-themes-org-config))
 
+(push (expand-file-name "lisp/" user-emacs-directory) load-path)
+(push (expand-file-name "lisp/lang" user-emacs-directory) load-path)
+(dolist (entry (directory-files-and-attributes
+                (expand-file-name "extension" user-emacs-directory) t "\\`[^.]"))
+  (when (eq t (cadr entry))
+    (push (car entry) load-path)))
+
 (require-init 'init-autoload)
 (require-init 'init-melpa)
 (require-init 'init-company)
@@ -150,9 +157,12 @@
 ;; (require-init 'init-windows)
 (require-init 'init-yasnippet)
 (require-init 'init-rime)
-;; (require-init 'init-keymap)
+(require-init 'init-keymap)
 (require-init 'init-lang)
 (require-init 'init-lsp)
 (require-init 'init-editor)
 (require-init 'init-font)
 ;;(require-init 'init-kbd)
+
+(setq custom-file "~/.emacs.d/custom.el")
+(load custom-file)
