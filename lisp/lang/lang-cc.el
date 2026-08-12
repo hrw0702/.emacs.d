@@ -1,40 +1,48 @@
 ;;; -*- lexical-binding: t -*-
+
+(require 'simpc-mode)
+
 (defvar my-clangd--query-driver
-  (concat (executable-find "gcc") "," (executable-find "g++")))
+  (let ((gcc (or (executable-find "gcc") ""))
+        (g++ (or (executable-find "g++") "")))
+    (string-join (seq-filter (lambda (s) (not (string-empty-p s))) (list gcc g++)) ",")))
 
 (defun my-clangd-args (_interactive)
-  (let ((proj (project-current)))
-    `("clangd"
-      "--clang-tidy"
-      "--limit-results=15"
-      "--header-insertion=never"
-      "--background-index"
-      "--pch-storage=memory"
-      "--experimental-modules-support"
-      ,(concat "--query-driver=" my-clangd--query-driver)
-      ,(concat "--compile-commands-dir="
-               (expand-file-name (if proj (project-root proj) default-directory))))))
+  (let* ((proj (project-current))
+         (cmd-dir (when proj (expand-file-name (project-root proj))))
+         (args `("clangd"
+                 "--clang-tidy"
+                 "--limit-results=15"
+                 "--header-insertion=never"
+                 "--background-index"
+                 "--pch-storage=memory"
+                 ,(concat "--query-driver=" my-clangd--query-driver))))
+    (when cmd-dir
+      (setq args (append args (list (concat "--compile-commands-dir=" cmd-dir)))))
+    args))
 
+;; 文件关联：所有 C/C++ 文件走 simpc-mode
+(add-to-list 'auto-mode-alist '("\\.c\\'" . simpc-mode))
+(add-to-list 'auto-mode-alist '("\\.h\\'" . simpc-mode))
+(add-to-list 'auto-mode-alist '("\\.cpp\\'" . simpc-mode))
+(add-to-list 'auto-mode-alist '("\\.hpp\\'" . simpc-mode))
+(add-to-list 'auto-mode-alist '("\\.cppm\\'" . simpc-mode))
+(add-to-list 'auto-mode-alist '("\\.ixx\\'" . simpc-mode))
 
-(use-package simpc-mode
-  :ensure nil
-  :mode "\\.\\(c\\|h\\|cpp\\|hpp\\|cppm\\|ixx|\\)\\'"
-  :config
-  (with-eval-after-load 'eglot
-            (add-to-list 'eglot-server-programs '(simpc-mode . my-clangd-args))))
+;; simpc-mode 启动时强制确认缩进为 8
+(defun my-simpc-mode-hook ()
+  (setq-local simpc-indent-width 8)   ;; 这个变量控制 simpc 缩进步长
+  (setq-local tab-width 8)
+  (setq-local indent-tabs-mode nil))
 
-;; 自定义代码缩进格式
-(defun my-c-mode-common-hook()
-  (setq default-tab-width 8)
-  (setq tab-width 8)
-  (setq c-basic-offset 8)
-  (setq indent-tabs-mode nil)
-  (setq c-auto-newline nil)
-  (setq-default c-electric-flag t)
-  (electric-indent-mode 1)
-  (c-toggle-auto-hungry-state 1)
-  (define-key c-mode-base-map [(return)] 'newline-and-indent))
+(add-hook 'simpc-mode-hook #'my-simpc-mode-hook)
 
-(add-hook 'c-mode-common-hook 'my-c-mode-common-hook)
+;; Eglot：clangd 给 simpc-mode 用
+(with-eval-after-load 'eglot
+  (add-to-list 'eglot-server-programs '(simpc-mode . my-clangd-args)))
+
+;; 键位：回车自动缩进
+(with-eval-after-load 'simpc-mode
+  (define-key simpc-mode-map (kbd "RET") 'newline-and-indent))
 
 (provide 'lang-cc)

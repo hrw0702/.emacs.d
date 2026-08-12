@@ -57,7 +57,8 @@
 (defun require-init (pkg &optional maybe-disabled)
   "Load PKG if MAYBE-DISABLED is nil or it's nil but start up in normal slowly."
   (when (or (not maybe-disabled) (not my-lightweight-mode-p))
-    (load (file-truename (format "%s/%s" my-lisp-dir pkg)) t t)))
+    (or (require pkg nil t)
+    (load (file-truename (format "%s/%s" my-lisp-dir pkg)) t t))))
 
 (defun my-add-subdirs-to-load-path (lisp-dir)
   "Add sub-directories under LISP-DIR into `load-path'."
@@ -77,7 +78,8 @@
 ;; ("\\`/[^/|:][^/|]*:" . tramp-file-name-handler)
 ;; ("\\`/:" . file-name-non-special))
 ;; Which means on every .el and .elc file loaded during start up, it has to runs those regexps against the filename.
-(let* ((file-name-handler-alist nil)))
+
+
 
 (defun set-font (english chinese english-size chinese-size)
    (set-face-attribute 'default nil :font
@@ -149,20 +151,24 @@
   (when (eq t (cadr entry))
     (push (car entry) load-path)))
 
-(require-init 'init-autoload)
-(require-init 'init-melpa)
-(require-init 'init-company)
-(require-init 'init-ivy)
-;; (require-init 'init-cc-mode)
-;; (require-init 'init-windows)
-(require-init 'init-yasnippet)
-(require-init 'init-rime)
-(require-init 'init-keymap)
-(require-init 'init-lang)
-(require-init 'init-lsp)
-(require-init 'init-editor)
-(require-init 'init-font)
-;;(require-init 'init-kbd)
-
+;; 包裹加载逻辑，让 file-name-handler-alist 优化真正生效
+(let* ((file-name-handler-alist nil)
+       (gc-cons-threshold most-positive-fixnum)
+       (gc-cons-percentage 0.6))
+  (require-init 'init-autoload)
+  (require-init 'init-melpa)
+  (require-init 'init-company)
+  (require-init 'init-ivy)
+  ;; (require-init 'init-cc-mode)
+  ;; (require-init 'init-windows)
+  (require-init 'init-yasnippet)
+  (require-init 'init-rime)
+  (require-init 'init-keymap)
+  (require-init 'init-lang)
+  (require-init 'init-lsp)
+  (require-init 'init-editor)
+  (require-init 'init-font)
+  ;;(require-init 'init-kbd)
+)
 (setq custom-file "~/.emacs.d/custom.el")
-(load custom-file)
+(load custom-file t)

@@ -18,7 +18,7 @@
   :ensure nil
   :custom (text-mode-ispell-word-completion nil)
   :config
-  (add-to-list 'auto-mode-alist '("/.gitignore\\'" . text-mode))
+  (add-to-list 'auto-mode-alist '("/\\.gitignore\\'" . text-mode))
   (add-to-list 'auto-mode-alist '("/INSTALL\\'" . text-mode))
   (add-to-list 'auto-mode-alist '("/LICENSE\\'" . text-mode)))
 

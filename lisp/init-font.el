@@ -13,6 +13,7 @@
            when (find-font spec)
            return (set-fontset-font t 'unicode spec))
   ;; Chinese
+  ;; (cl-loop for font in '("PingFang SC" "Sarasa Term SC Nerd" "Microsoft YaHei" "DengXian" "Simhei")
   (cl-loop for font in '("LXGW WenKai Mono" "Sarasa Term SC Nerd" "Microsoft YaHei" "DengXian" "Simhei")
            for spec = (font-spec :family font)
            when (find-font spec)
