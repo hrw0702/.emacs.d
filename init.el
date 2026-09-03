@@ -79,18 +79,6 @@
 ;; ("\\`/:" . file-name-non-special))
 ;; Which means on every .el and .elc file loaded during start up, it has to runs those regexps against the filename.
 
-
-
-(defun set-font (english chinese english-size chinese-size)
-   (set-face-attribute 'default nil :font
-                       (format   "%s:pixelsize=%d"  english english-size))
-   (dolist (charset '(kana han symbol cjk-misc bopomofo))
-     (set-fontset-font (frame-parameter nil 'font) charset
-                       (font-spec :family chinese :size chinese-size))))
-
-(set-font   "JetBrainsMono Nerd Font Mono" "WenQuanYi Zen Hei Mono" 14 14)
-;; (set-font   "Ioskeley Mono" "WenQuanYi Zen Hei Mono" 14 14)
-
 ;; WSL pgtk专用配置: 复制到 windows 剪贴板（解决中文乱码）
 (when (and (eq system-type 'gnu/linux)
            (getenv "WSL_DISTRO_NAME"))

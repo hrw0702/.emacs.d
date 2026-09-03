@@ -1,12 +1,13 @@
 ;; -*- lexical-binding: t -*-
 ;;; simpc-mode.el --- Simple C mode
 
-;; (defface simpc-type-face
-;;   '((t (:foreground "#8d9fa1"
-;;         :weight bold
-;;         :slant normal
-;;         :underline nil)))
-;;   "simpc-mode 类型高亮 face，使用 solarized 注释色.")
+(defface simpc-var-type-face
+  '((t (:foreground "#8d9fa1"
+        :weight bold
+        :slant normal
+        :underline nil)))
+  "simpc-mode 类型高亮 face，使用 solarized 注释色.")
+
 (defface simpc-type-face
   '((t (:foreground "#62787f"
         :weight bold
@@ -73,7 +74,7 @@
     ;; C/C++ 关键字，如 if、else、for、class、return
     (,(regexp-opt simpc-keywords 'words) 0 font-lock-keyword-face)
     ;; C/C++ 类型名，如 int、char、bool、size_t
-    (,(regexp-opt simpc-types 'symbols) 0 'simpc-type-face)
+    (,(regexp-opt simpc-types 'symbols) 0 'simpc-var-type-face)
     ;; 布尔值和空指针常量
     ("\\_<\\(?:true\\|false\\|nullptr\\)\\_>" 0 font-lock-constant-face)
     ;; 十六进制数，如 0xFF、0x1a3f
@@ -81,7 +82,7 @@
     ;; 二进制数，如 0b1010
     ("\\_<0[bB][01_]+\\_>" 0 font-lock-constant-face)
     ;; 十进制整数/浮点数，如 42、3.14、1e10、1.5f
-    ("\\_<[0-9][0-9_]*\\(?:\\.[0-9_]*\\)?\\(?:[eE][+-]?[0-9_]*\\)?[uUlLfF]*\\_>" 0 font-lock-constant-face)
+    ;; ("\\_<[0-9][0-9_]*\\(?:\\.[0-9_]*\\)?\\(?:[eE][+-]?[0-9_]*\\)?[uUlLfF]*\\_>" 0 font-lock-constant-face)
     ;; enum Foo、class Bar、struct Baz、using Alias 里的类型名/别名
     ("\\<\\(?:enum\\|using\\|struct\\|class\\)\\s-+\\([a-zA-Z0-9_]+\\)" 1 'simpc-type-face)
     ;; typedef int MyInt; 里的新类型名 MyInt
